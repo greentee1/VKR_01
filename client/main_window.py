@@ -93,3 +93,83 @@ class MainWindow(QMainWindow):
         layout.addWidget(content, 3)
         self.setCentralWidget(central)
         self.menu.setCurrentRow(0)
+    def change_section(self, section: str):
+        if section == "Пользователи":
+            roles = set((self.api.user or {}).get("roles", []))
+            if not roles.intersection({"admin", "security_specialist"}):
+                self.description.setText(
+                    "Недостаточно прав для просмотра пользователей."
+                )
+                return
+
+            from client.users_window import UsersWindow
+
+            self.users_window = UsersWindow(self.api)
+            self.users_window.show()
+            self.description.setText("Открыто окно управления пользователями.")
+            return
+
+        if section == "Журнал событий":
+            roles = set((self.api.user or {}).get("roles", []))
+            if not roles.intersection({"admin", "security_specialist"}):
+                self.description.setText(
+                    "Недостаточно прав для просмотра журнала аудита."
+                )
+                return
+            from client.audit_window import AuditWindow
+            self.audit_window = AuditWindow(self.api)
+            self.audit_window.show()
+            self.description.setText("Открыто окно журнала аудита.")
+            return
+
+        if section == "Резервное копирование":
+            roles = set((self.api.user or {}).get("roles", []))
+            if "admin" not in roles:
+                self.description.setText(
+                    "Создавать резервные копии может только администратор."
+                )
+                return
+            from client.backup_window import BackupWindow
+            self.backup_window = BackupWindow(self.api)
+            self.backup_window.show()
+            self.description.setText("Открыто окно резервного копирования.")
+            return
+
+        if section == "Файловое хранилище":
+            from client.files_window import FilesWindow
+            self.files_window = FilesWindow(self.api)
+            self.files_window.show()
+            self.description.setText("Открыто защищённое файловое хранилище.")
+            return
+
+        if section == "Настройки":
+            from client.settings_window import SettingsWindow
+            self.settings_window = SettingsWindow(self.api)
+            self.settings_window.show()
+            self.description.setText("Открыта панель настроек системы.")
+            return
+
+        if section == "Справка":
+            from client.help_window import HelpWindow
+            self.help_window = HelpWindow()
+            self.help_window.show()
+            self.description.setText("Открыта справка пользователя.")
+            return
+
+        if section == "Управление ролями":
+            roles = set((self.api.user or {}).get("roles", []))
+            if "admin" not in roles:
+                self.description.setText(
+                    "Изменять роли может только администратор."
+                )
+                return
+            self.description.setText(
+                "Изменение ролей выполняется в окне «Пользователи»."
+            )
+            return
+
+        self.description.setText(
+            f"Раздел «{section}».\\n"
+            "Интерфейс раздела подготовлен. Его бизнес-функции "
+            "будут добавлены на следующих этапах разработки."
+        )
