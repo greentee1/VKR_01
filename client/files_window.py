@@ -43,4 +43,15 @@ class FilesWindow(QWidget):
         self.status = QLabel("Ожидание")
         layout.addWidget(self.status)
 
+    def headers(self):
+        if not self.api.token:
+            raise RuntimeError("Необходимо войти в систему повторно.")
+        return {"Authorization": f"Bearer {self.api.token}"}
+
+    def selected_id(self):
+        row = self.table.currentRow()
+        if row < 0 or self.table.item(row, 0) is None:
+            QMessageBox.warning(self, "Выбор файла", "Выберите документ.")
+            return None
+        return int(self.table.item(row, 0).text())
 
