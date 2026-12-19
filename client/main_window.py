@@ -173,3 +173,15 @@ class MainWindow(QMainWindow):
             "Интерфейс раздела подготовлен. Его бизнес-функции "
             "будут добавлены на следующих этапах разработки."
         )
+    def logout(self):
+        answer = QMessageBox.question(
+            self,
+            "Выход",
+            "Вы действительно хотите завершить сеанс?",
+            QMessageBox.Yes | QMessageBox.No,
+            QMessageBox.No,
+        )
+        if answer == QMessageBox.Yes:
+            self.api.logout()
+            self.close()
+            self.on_logout()
