@@ -113,3 +113,27 @@ class FilesWindow(QWidget):
                 QMessageBox.information(self, "Скачивание", "Документ сохранён.")
         except Exception as exc:
             self.show_error(exc)
+
+    def delete_file(self):
+        file_id = self.selected_id()
+        if file_id is None:
+            return
+        answer = QMessageBox.question(
+            self, "Удаление", "Удалить выбранный документ?",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+        )
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+        try:
+            response = requests.delete(
+                f"{self.api.base_url}/files/{file_id}",
+                headers=self.headers(), timeout=30,
+            )
+            response.raise_for_status()
+            self.load_files()
+        except Exception as exc:
+            self.show_error(exc)
+
+    def show_error(self, exc):
+        self.status.setText("Ошибка операции")
+        QMessageBox.critical(self, "Ошибка", str(exc))
