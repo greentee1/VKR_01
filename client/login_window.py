@@ -66,3 +66,27 @@ class LoginWindow(QWidget):
         layout.addWidget(self.password)
         layout.addWidget(self.login_button)
         layout.addStretch()
+
+    def authenticate(self):
+        username = self.username.text().strip()
+        password = self.password.text()
+
+        if not username or not password:
+            QMessageBox.warning(self, "Проверка данных", "Введите логин и пароль.")
+            return
+
+        self.login_button.setEnabled(False)
+        self.login_button.setText("Проверка...")
+        try:
+            success, message = self.api.login(username, password)
+        finally:
+            self.login_button.setEnabled(True)
+            self.login_button.setText("Войти")
+
+        if success:
+            self.password.clear()
+            self.on_success()
+        else:
+            QMessageBox.warning(self, "Авторизация", message)
+            self.password.clear()
+            self.password.setFocus()
