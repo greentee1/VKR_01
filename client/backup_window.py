@@ -36,3 +36,30 @@ class BackupWindow(QWidget):
         self.log_output = QTextEdit()
         self.log_output.setReadOnly(True)
         layout.addWidget(self.log_output)
+
+    def create_backup(self):
+        answer = QMessageBox.question(
+            self, "Подтверждение",
+            "Создать резервную копию базы PostgreSQL?",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+        )
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+
+        self.create_button.setEnabled(False)
+        self.status_label.setText("Состояние: выполняется...")
+        self.log_output.append("Отправлен запрос на создание дампа.")
+        try:
+            result = self.api.create_backup()
+            self.log_output.append(f"Имя файла: {result.get('filename', '—')}")
+            self.log_output.append(f"Путь: {result.get('path', '—')}")
+            self.log_output.append(f"Размер: {result.get('size_bytes', '—')} байт")
+            self.log_output.append(result.get("message", ""))
+            self.status_label.setText("Состояние: операция завершена")
+            QMessageBox.information(self, "Резервное копирование", "Дамп базы данных создан.")
+        except Exception as exc:
+            self.status_label.setText("Состояние: ошибка")
+            self.log_output.append(f"Ошибка: {exc}")
+            QMessageBox.critical(self, "Ошибка резервного копирования", str(exc))
+        finally:
+            self.create_button.setEnabled(True)
