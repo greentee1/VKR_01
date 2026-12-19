@@ -1,0 +1,15 @@
+fastapi
+uvicorn[standard]
+SQLAlchemy
+psycopg[binary]
+python-dotenv
+argon2-cffi
+PyJWT
+pydantic>=2.0,<3.0
+PySide6
+requests
+cryptography
+python-multipart
+python-docx
+openpyxl
+pyinstaller
