@@ -26,6 +26,7 @@ JWT_ALGORITHM = "HS256"
 TOKEN_EXPIRE_MINUTES = 30
 bearer_scheme = HTTPBearer()
 
+
 def create_access_token(user: User) -> str:
     expires = datetime.now(timezone.utc) + timedelta(
         minutes=TOKEN_EXPIRE_MINUTES
@@ -58,6 +59,7 @@ def login(data: LoginRequest, db: Session = Depends(get_db)):
         )
 
     return TokenResponse(access_token=create_access_token(user))
+
 
 def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),

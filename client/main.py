@@ -27,7 +27,10 @@ class ApplicationController:
         self.main_window.show()
 
     def return_to_login(self):
-        self.show_login()
+            if self.main_window is not None:
+                self.main_window.close()
+                self.main_window = None
+            self.show_login()
 
     def run(self):
         return self.app.exec()

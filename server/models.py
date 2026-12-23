@@ -73,6 +73,7 @@ class LoginAttempt(Base):
     successful = Column(Boolean, nullable=False)
     attempted_at = Column(DateTime, server_default=func.now())
 
+
 class AuditLog(Base):
     __tablename__ = "audit_logs"
 
@@ -80,13 +81,14 @@ class AuditLog(Base):
     user_id = Column(
         Integer,
         ForeignKey("users.id", ondelete="SET NULL"),
-        nullable=True
+        nullable=True,
     )
     action = Column(String(200), nullable=False)
     details = Column(Text)
     created_at = Column(DateTime, server_default=func.now())
 
     user = relationship("User")
+
 
 class StoredFile(Base):
     __tablename__ = "stored_files"

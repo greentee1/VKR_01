@@ -20,6 +20,7 @@ AVAILABLE_ROLES = [
     ("employee", "Сотрудник"),
 ]
 
+
 class CreateUserDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)

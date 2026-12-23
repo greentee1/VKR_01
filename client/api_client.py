@@ -105,6 +105,7 @@ class APIClient:
         response.raise_for_status()
         return response.json()
 
+
     def get_audit_logs(self) -> list[dict]:
         response = requests.get(
             f"{self.base_url}/audit/",
@@ -114,34 +115,145 @@ class APIClient:
         response.raise_for_status()
         return response.json()
 
-def create_backup(self) -> dict:
-    """Создаёт резервную копию через защищённый API."""
-
-    if not self.token:
-        raise RuntimeError(
-            "Токен отсутствует. Выйди из системы и авторизуйся заново."
+    def create_backup(self) -> dict:
+        response = requests.post(
+            f"{self.base_url}/backup/create",
+            headers=self._headers(),
+            timeout=360,
         )
+        response.raise_for_status()
+        return response.json()
 
-    headers = {
-        "Authorization": f"Bearer {self.token}"
-    }
 
-    response = requests.post(
-        f"{self.base_url}/backup/create",
-        headers=headers,
-        timeout=360,
-    )
+    def create_storage_backup(self) -> dict:
+        response = requests.post(
+            f"{self.base_url}/storage-backup/create",
+            headers=self._headers(),
+            timeout=600,
+        )
+        response.raise_for_status()
+        return response.json()
 
-    if response.status_code in (401, 403):
+    def list_storage_backups(self) -> list[dict]:
+        response = requests.get(
+            f"{self.base_url}/storage-backup/list",
+            headers=self._headers(),
+            timeout=30,
+        )
+        response.raise_for_status()
+        return response.json()
+
+    def verify_storage_backup(self, filename: str) -> dict:
+        response = requests.post(
+            f"{self.base_url}/storage-backup/verify/{filename}",
+            headers=self._headers(),
+            timeout=120,
+        )
+        response.raise_for_status()
+        return response.json()
+
+    def restore_storage_backup(self, filename: str) -> dict:
+        response = requests.post(
+            f"{self.base_url}/storage-backup/restore/{filename}",
+            headers=self._headers(),
+            timeout=600,
+        )
+        response.raise_for_status()
+        return response.json()
+
+
+    @staticmethod
+    def _detail(response) -> str:
         try:
-            detail = response.json().get("detail", "Нет данных авторизации")
-        except ValueError:
-            detail = response.text or "Нет данных авторизации"
+            payload = response.json()
+            if isinstance(payload, dict) and payload.get("detail"):
+                return str(payload["detail"])
+        except Exception:
+            pass
+        return f"HTTP {response.status_code}"
 
-        raise RuntimeError(
-            f"Сервер отклонил авторизацию ({response.status_code}): {detail}. "
-            "Выйди из системы и войди заново."
+    def _raise(self, response) -> None:
+        if response.status_code >= 400:
+            raise RuntimeError(self._detail(response))
+        response.raise_for_status()
+
+    # --- Файлы ---
+    def list_files(self) -> list[dict]:
+        response = requests.get(
+            f"{self.base_url}/files/", headers=self._headers(), timeout=20
         )
+        self._raise(response)
+        return response.json()
 
-    response.raise_for_status()
-    return response.json()
+    def upload_file(self, path: str) -> dict:
+        from pathlib import Path
+        name = Path(path).name
+        with open(path, "rb") as stream:
+            response = requests.post(
+                f"{self.base_url}/files/upload",
+                headers=self._headers(),
+                files={"uploaded_file": (name, stream)},
+                timeout=60,
+            )
+        self._raise(response)
+        return response.json()
+
+    def download_file(self, file_id: int) -> bytes:
+        response = requests.get(
+            f"{self.base_url}/files/{file_id}/download",
+            headers=self._headers(), timeout=60,
+        )
+        self._raise(response)
+        return response.content
+
+    def delete_file(self, file_id: int) -> dict:
+        response = requests.delete(
+            f"{self.base_url}/files/{file_id}",
+            headers=self._headers(), timeout=30,
+        )
+        self._raise(response)
+        return response.json()
+
+    def verify_file(self, file_id: int) -> dict:
+        response = requests.post(
+            f"{self.base_url}/files/{file_id}/verify",
+            headers=self._headers(), timeout=60,
+        )
+        self._raise(response)
+        return response.json()
+
+    # --- Мониторинг ---
+    def get_monitoring(self, hours: int = 24) -> dict:
+        response = requests.get(
+            f"{self.base_url}/security/monitoring",
+            headers=self._headers(),
+            params={"hours": hours},
+            timeout=20,
+        )
+        self._raise(response)
+        return response.json()
+
+    # --- Отчёты ---
+    def download_audit_docx(self) -> bytes:
+        response = requests.get(
+            f"{self.base_url}/reports/audit.docx",
+            headers=self._headers(), timeout=60,
+        )
+        self._raise(response)
+        return response.content
+
+    def download_users_xlsx(self) -> bytes:
+        response = requests.get(
+            f"{self.base_url}/reports/users.xlsx",
+            headers=self._headers(), timeout=60,
+        )
+        self._raise(response)
+        return response.content
+
+    def download_files_xlsx(self) -> bytes:
+        response = requests.get(
+            f"{self.base_url}/reports/files.xlsx",
+            headers=self._headers(), timeout=60,
+        )
+        self._raise(response)
+        return response.content

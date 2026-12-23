@@ -15,9 +15,7 @@ class MainWindow(QMainWindow):
         "Главная",
         "Личный кабинет",
         "Пользователи",
-        "Управление ролями",
         "Файловое хранилище",
-        "Шифрование файлов",
         "Проверка целостности",
         "Журнал событий",
         "Мониторинг безопасности",
@@ -26,6 +24,7 @@ class MainWindow(QMainWindow):
         "Настройки",
         "Справка",
     ]
+
     def __init__(self, api_client, on_logout):
         super().__init__()
         self.api = api_client
@@ -37,7 +36,7 @@ class MainWindow(QMainWindow):
         self.settings_window = None
         self.help_window = None
 
-        self.setWindowTitle("Программа")
+        self.setWindowTitle("КСЗИ «Университет»")
         self.resize(1100, 700)
         self.setStyleSheet("""
             QMainWindow { background: #f1f5f9; }
@@ -93,6 +92,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(content, 3)
         self.setCentralWidget(central)
         self.menu.setCurrentRow(0)
+
     def change_section(self, section: str):
         if section == "Пользователи":
             roles = set((self.api.user or {}).get("roles", []))
@@ -124,9 +124,9 @@ class MainWindow(QMainWindow):
 
         if section == "Резервное копирование":
             roles = set((self.api.user or {}).get("roles", []))
-            if "admin" not in roles:
+            if not roles.intersection({"admin", "security_specialist"}):
                 self.description.setText(
-                    "Создавать резервные копии может только администратор."
+                    "Недостаточно прав для работы с резервными копиями."
                 )
                 return
             from client.backup_window import BackupWindow
@@ -168,11 +168,55 @@ class MainWindow(QMainWindow):
             )
             return
 
+        if section == "Главная":
+            from client.dashboard_window import DashboardWindow
+            self.dashboard_window = DashboardWindow(self.api)
+            self.dashboard_window.show()
+            self.description.setText("Открыта сводка по системе.")
+            return
+
+        if section == "Личный кабинет":
+            from client.profile_window import ProfileWindow
+            self.profile_window = ProfileWindow(self.api.user or {})
+            self.profile_window.show()
+            self.description.setText("Открыт личный кабинет.")
+            return
+
+        if section == "Проверка целостности":
+            from client.integrity_window import IntegrityWindow
+            self.integrity_window = IntegrityWindow(self.api)
+            self.integrity_window.show()
+            self.description.setText("Открыто окно проверки целостности.")
+            return
+
+        if section == "Мониторинг безопасности":
+            roles = set((self.api.user or {}).get("roles", []))
+            if not roles.intersection({"admin", "security_specialist"}):
+                self.description.setText("Недостаточно прав для мониторинга.")
+                return
+            from client.monitoring_window import MonitoringWindow
+            self.monitoring_window = MonitoringWindow(self.api)
+            self.monitoring_window.show()
+            self.description.setText("Открыто окно мониторинга безопасности.")
+            return
+
+        if section == "Отчёты":
+            roles = set((self.api.user or {}).get("roles", []))
+            if not roles.intersection({"admin", "security_specialist"}):
+                self.description.setText("Недостаточно прав для отчётов.")
+                return
+            from client.reports_window import ReportsWindow
+            self.reports_window = ReportsWindow(self.api)
+            self.reports_window.show()
+            self.description.setText("Открыто окно отчётности.")
+            return
+
         self.description.setText(
             f"Раздел «{section}».\\n"
             "Интерфейс раздела подготовлен. Его бизнес-функции "
             "будут добавлены на следующих этапах разработки."
         )
+
     def logout(self):
         answer = QMessageBox.question(
             self,

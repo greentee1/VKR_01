@@ -9,7 +9,7 @@ class SettingsWindow(QWidget):
     def __init__(self, api_client):
         super().__init__()
         self.api = api_client
-        self.setWindowTitle("Настройки системы")
+        self.setWindowTitle("КСЗИ — Настройки системы")
         self.resize(820, 520)
         self.init_ui()
 

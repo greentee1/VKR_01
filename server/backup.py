@@ -30,7 +30,7 @@ def create_database_backup() -> dict:
 
     env = os.environ.copy()
     if url.password:
-        env["PGPASSWORD"] = url.password  # make_url уже декодировал
+        env["PGPASSWORD"] = url.password
 
     command = [
         pg_dump,
@@ -85,6 +85,6 @@ def create_database_backup() -> dict:
         "scope": "database_only",
         "message": (
             "Создан дамп базы PostgreSQL. Файловое хранилище "
-            "в текущей версии ещё не реализовано."
+            "в текущей версии ещё не включено в резервную копию."
         ),
     }

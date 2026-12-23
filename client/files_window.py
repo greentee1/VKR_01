@@ -54,14 +54,10 @@ class FilesWindow(QWidget):
             QMessageBox.warning(self, "Выбор файла", "Выберите документ.")
             return None
         return int(self.table.item(row, 0).text())
+
     def load_files(self):
         try:
-            response = requests.get(
-                f"{self.api.base_url}/files/",
-                headers=self.headers(), timeout=20,
-            )
-            response.raise_for_status()
-            records = response.json()
+            records = self.api.list_files()
             self.table.setRowCount(len(records))
             for row, record in enumerate(records):
                 values = [
@@ -70,9 +66,7 @@ class FilesWindow(QWidget):
                     record.get("created_at"),
                 ]
                 for col, value in enumerate(values):
-                    self.table.setItem(
-                        row, col, QTableWidgetItem(str(value or ""))
-                    )
+                    self.table.setItem(row, col, QTableWidgetItem(str(value or "")))
             self.table.resizeColumnsToContents()
             self.status.setText(f"Документов: {len(records)}")
         except Exception as exc:
@@ -83,14 +77,7 @@ class FilesWindow(QWidget):
         if not path:
             return
         try:
-            with open(path, "rb") as stream:
-                response = requests.post(
-                    f"{self.api.base_url}/files/upload",
-                    headers=self.headers(),
-                    files={"uploaded_file": (Path(path).name, stream)},
-                    timeout=60,
-                )
-            response.raise_for_status()
+            self.api.upload_file(path)
             QMessageBox.information(self, "Загрузка", "Документ загружен и зашифрован.")
             self.load_files()
         except Exception as exc:
@@ -101,15 +88,11 @@ class FilesWindow(QWidget):
         if file_id is None:
             return
         try:
-            response = requests.get(
-                f"{self.api.base_url}/files/{file_id}/download",
-                headers=self.headers(), timeout=60,
-            )
-            response.raise_for_status()
+            content = self.api.download_file(file_id)
             name = self.table.item(self.table.currentRow(), 1).text()
             target, _ = QFileDialog.getSaveFileName(self, "Сохранить документ", name)
             if target:
-                Path(target).write_bytes(response.content)
+                Path(target).write_bytes(content)
                 QMessageBox.information(self, "Скачивание", "Документ сохранён.")
         except Exception as exc:
             self.show_error(exc)
@@ -125,11 +108,7 @@ class FilesWindow(QWidget):
         if answer != QMessageBox.StandardButton.Yes:
             return
         try:
-            response = requests.delete(
-                f"{self.api.base_url}/files/{file_id}",
-                headers=self.headers(), timeout=30,
-            )
-            response.raise_for_status()
+            self.api.delete_file(file_id)
             self.load_files()
         except Exception as exc:
             self.show_error(exc)
