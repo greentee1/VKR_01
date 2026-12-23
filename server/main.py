@@ -10,7 +10,7 @@ from server.security_routes import router as security_router
 from server.reports import router as reports_router
 
 app = FastAPI(
-    title="КСЗИ «Университет»",
+    title="Модуль для КСЗИ",
     description="Сервер комплексной системы защиты информации университета",
     version="0.6.0",
 )

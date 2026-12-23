@@ -15,7 +15,7 @@ class LoginWindow(QWidget):
         self.api = api_client
         self.on_success = on_success
 
-        self.setWindowTitle("КСЗИ «Университет» — Авторизация")
+        self.setWindowTitle("Авторизация")
         self.setFixedSize(430, 340)
         self.setStyleSheet("""
             QWidget { background: #f3f5f8; font-size: 14px; }
@@ -35,7 +35,7 @@ class LoginWindow(QWidget):
         layout.setContentsMargins(35, 30, 35, 30)
         layout.setSpacing(12)
 
-        title = QLabel("КСЗИ «Университет»")
+        title = QLabel("Модуль для КСЗИ")
         title.setAlignment(Qt.AlignCenter)
         title.setStyleSheet(
             "font-size: 23px; font-weight: bold; color: #1e293b;"

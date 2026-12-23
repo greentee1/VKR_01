@@ -36,7 +36,7 @@ class MainWindow(QMainWindow):
         self.settings_window = None
         self.help_window = None
 
-        self.setWindowTitle("КСЗИ «Университет»")
+        self.setWindowTitle("Модуль для КСЗИ")
         self.resize(1100, 700)
         self.setStyleSheet("""
             QMainWindow { background: #f1f5f9; }

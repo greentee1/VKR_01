@@ -37,7 +37,7 @@ def audit_report_docx(
     )
 
     document = Document()
-    document.add_heading("КСЗИ «Университет» — журнал аудита", level=1)
+    document.add_heading("Журнал аудита", level=1)
     document.add_paragraph(
         f"Сформирован: {datetime.now(timezone.utc).strftime('%d.%m.%Y %H:%M:%S UTC')}"
     )

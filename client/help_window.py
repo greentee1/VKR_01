@@ -4,7 +4,7 @@ from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QTextBrowser, QPushB
 class HelpWindow(QWidget):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("КСЗИ — Справка пользователя")
+        self.setWindowTitle("Справка пользователя")
         self.resize(820, 620)
         layout = QVBoxLayout(self)
         title = QLabel("Справка пользователя")
@@ -12,9 +12,9 @@ class HelpWindow(QWidget):
         layout.addWidget(title)
         browser = QTextBrowser()
         browser.setHtml("""
-        <h2>КСЗИ «Университет»</h2>
+        <h2>Модуль для КСЗИ </h2>
         <p>Учебная клиент-серверная система для поддержки отдельных процессов
-        обеспечения информационной безопасности университета.</p>
+        обеспечения информационной безопасности университета. Разработчик: Ткачева М.В.</p>
         <h3>Авторизация</h3>
         <p>Войдите под выданной учётной записью. Доступные действия зависят от роли.</p>
         <h3>Управление пользователями</h3>
